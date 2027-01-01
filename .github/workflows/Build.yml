@@ -52,9 +52,15 @@ jobs:
         run: |
           cd The_Last_Sentinel
           sed -i 's/com.example.thelastsentinel/com.lastsentinel.game/' export_presets.cfg
+          sed -i '/^\[rendering\]/a textures/vram_compression/import_etc2_astc=true' project.godot
           godot --headless --import || true
           mkdir -p build
-          godot --headless --export-debug "Android" build/the_last_sentinel.apk
+          echo "--- settings"; cat ~/.config/godot/editor_settings-4.3.tres
+          echo "--- sdk"; echo "$ANDROID_HOME"; ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/cmdline-tools"; echo "$JAVA_HOME_17_X64"
+          echo "--- templates"; ls ~/.local/share/godot/export_templates/4.3.stable/ | head -30
+          echo "--- export"
+          godot --headless --verbose --export-debug "Android" build/the_last_sentinel.apk 2>&1 | tail -80
+          test -f build/the_last_sentinel.apk
 
       - uses: actions/upload-artifact@v4
         with:
